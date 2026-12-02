@@ -268,7 +268,7 @@ private:
     int AK8_SJ_assignment[100], AK4_SJ_assignment[100];
     bool passesPFHT = false, passesPFJet = false;
     double jet_phi[100];
-    int ntrueInt;
+    double ntrueInt = -1.0;
     double diAK8Jet_mass[100];
     double fourAK8JetMass;
     int nAK8diJets = 2;
@@ -1220,7 +1220,7 @@ clusteringAnalyzerAll::clusteringAnalyzerAll(const edm::ParameterSet& iConfig, d
         if(doPUSF)
         {
             tree->Branch("PU_eventWeight_nom", &PU_eventWeight_nom, "PU_eventWeight_nom/D");
-            tree->Branch("ntrueInt", &ntrueInt , "ntrueInt/I");
+            tree->Branch("ntrueInt", &ntrueInt, "ntrueInt/D");
         }
         if (systematicType == "nom") // don't need these saved for other systematic types
         {
@@ -2569,23 +2569,34 @@ void clusteringAnalyzerAll::analyze(const edm::Event& iEvent, const edm::EventSe
 
 
         // get the pileup weight for this event
-        if(doPUSF)
-        {
-            edm::Handle<std::vector<PileupSummaryInfo> > PupInfo;
-            iEvent.getByToken(puSummaryToken_, PupInfo);
+        if (doPUSF) {
+            const auto& puInfo = iEvent.get(puSummaryToken_);
+            ntrueInt = -1.f;
 
-            for (auto const& v : *PupInfo)
-            {
-                ntrueInt = v.getTrueNumInteractions();
-                PU_eventWeight_nom    = PUjson_year->evaluate( {std::real(ntrueInt),"nominal"});
-                PU_eventWeight_up = PUjson_year->evaluate({std::real(ntrueInt),"up"});
-                PU_eventWeight_down = PUjson_year->evaluate({std::real(ntrueInt),"down"}); 
-
-                if ((PU_eventWeight_nom != PU_eventWeight_nom) || (std::isinf(PU_eventWeight_nom)))
-                {
-                    std::cout << "Found bad PUSF: val/ntrueInt = " << PU_eventWeight_nom << "/" << ntrueInt <<std::endl;
+            for (const auto& entry : puInfo) {
+                if (entry.getBunchCrossing() == 0) {
+                    ntrueInt = entry.getTrueNumInteractions();
+                    break;
                 }
-            } 
+            }
+
+            if (!std::isfinite(ntrueInt) || ntrueInt < 0.f) {
+                throw cms::Exception("InvalidPileupInfo")
+                << "Missing or invalid BX=0 pileup for event " << iEvent.id();
+            }
+
+
+            PU_eventWeight_nom  = PUjson_year->evaluate({ntrueInt, "nominal"});
+            PU_eventWeight_up   = PUjson_year->evaluate({ntrueInt, "up"});
+            PU_eventWeight_down = PUjson_year->evaluate({ntrueInt, "down"});
+
+            if (!std::isfinite(PU_eventWeight_nom) ||
+            !std::isfinite(PU_eventWeight_up) ||
+            !std::isfinite(PU_eventWeight_down)) {
+            throw cms::Exception("InvalidPileupWeight")
+                << "Non-finite pileup weight for event " << iEvent.id()
+                << " with ntrueInt = " << ntrueInt;
+            }
         }
 
     } 
