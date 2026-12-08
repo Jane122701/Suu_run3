@@ -58,6 +58,7 @@
 #include "CommonTools/UtilAlgos/interface/TFileService.h"
 #include "DataFormats/PatCandidates/interface/Jet.h"
 #include "DataFormats/Math/interface/PtEtaPhiMass.h"
+#include "DataFormats/Math/interface/deltaR.h"
 #include "DataFormats/Candidate/interface/Candidate.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
 #include "SimDataFormats/PileupSummaryInfo/interface/PileupSummaryInfo.h"
@@ -2861,7 +2862,7 @@ void clusteringAnalyzerAll::analyze(const edm::Event& iEvent, const edm::EventSe
                    nChis++;
                 }
                 if( (abs(iG->pdgId()) != 5) || (iG->pt() < 10.)|| (!(iG->isLastCopy())) ) continue; //only b jets that are the last copy
-                if(    sqrt(pow(corrJet.phi()-iG->phi(),2)+ pow(corrJet.eta()-iG->eta(),2))  < 0.4    ) nGenBJets_AK4[nAK4]++;
+                if(    reco::deltaR2(corrJet.eta(), corrJet.phi(), iG->eta(), iG->phi()) < 0.4*0.4    ) nGenBJets_AK4[nAK4]++;
             }
         }
 
@@ -3955,7 +3956,7 @@ void clusteringAnalyzerAll::analyze(const edm::Event& iEvent, const edm::EventSe
         int AK4_counter = 0;
         for(auto iAK4 = selectedAK4_TLV.begin();iAK4 != selectedAK4_TLV.end(); iAK4++ )
         {  
-            if( sqrt(pow(iAK4->Eta()-corrJet.eta(),2)+ pow(iAK4->Phi()-corrJet.phi(),2)) < 0.8 )lab_AK4_AK8_parent[AK4_counter] = nfatjets;
+            if( reco::deltaR2(iAK4->Eta(), iAK4->Phi(), corrJet.eta(), corrJet.phi()) < 0.8*0.8 )lab_AK4_AK8_parent[AK4_counter] = nfatjets;
             AK4_counter++;
         }
 
@@ -5293,7 +5294,7 @@ void clusteringAnalyzerAll::analyze(const edm::Event& iEvent, const edm::EventSe
                     {
                         TLorentzVector boosted_AK8(iAK8_selected->Px(),iAK8_selected->Py(),iAK8_selected->Pz(),iAK8_selected->E());
                         boosted_AK8.Boost(-superJetpx/superJetE,-superJetpy/superJetE,-superJetpz/superJetE); // boost the AK8 jet to its respective SJ COM frame
-                        if( sqrt(pow(boosted_AK8.Phi() - iPJ->phi(),2)+ pow(boosted_AK8.Eta() - iPJ->eta(),2)) < 0.8 ) AK8_is_near_highE_CA4[selected_AK8_num] = true; // the AK8 jet has been tracked into its sorted SJ and whether it is close to a high energy reclustered CA4 jet is tracked
+                        if( reco::deltaR2(boosted_AK8.Eta(), boosted_AK8.Phi(), iPJ->eta(), iPJ->phi()) < 0.8*0.8 ) AK8_is_near_highE_CA4[selected_AK8_num] = true; // the AK8 jet has been tracked into its sorted SJ and whether it is close to a high energy reclustered CA4 jet is tracked
                     }
                     selected_AK8_num++;
                 }
@@ -5310,7 +5311,7 @@ void clusteringAnalyzerAll::analyze(const edm::Event& iEvent, const edm::EventSe
                         {
                             TLorentzVector boosted_AK4(iAK4_selected->Px(),iAK4_selected->Py(),iAK4_selected->Pz(),iAK4_selected->E());
                             boosted_AK4.Boost(-superJetpx/superJetE,-superJetpy/superJetE,-superJetpz/superJetE); // boost the AK8 jet to its respective SJ COM frame
-                            if( sqrt(pow(boosted_AK4.Phi() - iPJ->phi(),2)+ pow(boosted_AK4.Eta() - iPJ->eta(),2)) < 0.8 ) AK4_is_near_highE_CA4[selected_AK4_num] = true; // the AK8 jet has been tracked into its sorted SJ and whether it is close to a high energy reclustered CA4 jet is tracked, generous: delta R of 0.8
+                            if( reco::deltaR2(boosted_AK4.Eta(), boosted_AK4.Phi(), iPJ->eta(), iPJ->phi()) < 0.8*0.8 ) AK4_is_near_highE_CA4[selected_AK4_num] = true; // the AK8 jet has been tracked into its sorted SJ and whether it is close to a high energy reclustered CA4 jet is tracked, generous: delta R of 0.8
                         }
                     }
                     selected_AK4_num++;
