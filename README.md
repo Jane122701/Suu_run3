@@ -19,6 +19,8 @@ This directory is `$CMSSW_BASE/src/preprocess`. The compiled package is `preproc
 | `clustering/data/POG/` | JME, BTV and LUM correction files (correctionlib JSON). |
 | `clustering/data/POG_sources.tsv`, `POG_SHA256SUMS` | Source path, version and checksum of every correction file. |
 | `clustering/data/BEST_models/`, `BESTScalerParameters_all_mass_combine_0.txt` | BEST network and input scaling, copied unchanged from the Run 2 area. |
+| `crab/lumimasks/` | Golden JSON files for 2022, 2023 and 2024 (`sources.tsv`, `SHA256SUMS`) and `run3_era_lumi.sh`, the brilcalc luminosity script. |
+| `crab/btagEff/` | CRAB setup for the efficiency-map count jobs: `samples_btagEff.txt` (task list), `crab_btagEff_cfg.py`, `submit_btagEff.sh`, `collect_btagEff.sh`. Prepared on 2026-11-24; no task has been submitted and `collect_btagEff.sh` has not been run. |
 
 ## Setup
 
@@ -130,7 +132,8 @@ ones forced by the Run 3 data format and POG recommendations:
 ## Open items
 
 - Produce the MC b-tagging efficiency maps for every sample group and era.
-- CRAB configurations (dataset lists, lumi masks, splitting) are not part of this repository yet.
+- CRAB configurations for the ntuple jobs (dataset lists, splitting) are not part of this repository yet; only
+  the efficiency-map setup in `crab/btagEff/` exists, and it has not been submitted.
 - Only QCD MC and JetMET data have been run. The ttbar, single-top, W+jets and signal run types (top-pt weight,
   `doPDF`) are untested in Run 3.
 - The BEST network and its scaling file are the Run 2 training.
