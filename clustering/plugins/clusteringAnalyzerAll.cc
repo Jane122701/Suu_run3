@@ -473,7 +473,7 @@ clusteringAnalyzerAll::clusteringAnalyzerAll(const edm::ParameterSet& iConfig, d
              nAK8Cut  = 3;
              nHAK8Cut = 3;
              HT_cut = 2200.;
-             ET_cut = ET_cut_variant;
+             ET_cut = 400;   // as in the Run 2 reference: the optimized working point fixes the AK8 ET cut, whatever the plugin variant
         }
     }
     else if(slimmedSelection)
@@ -485,7 +485,7 @@ clusteringAnalyzerAll::clusteringAnalyzerAll(const edm::ParameterSet& iConfig, d
     }
 
     //if(_verbose) 
-    std::cout << "Using ET / HT / nfatjets cuts = " << ET_cut << " / " << HT_cut << " / " << nAK8Cut << ", heavy AK8 cut: nHeavyAK8_pt200_M10 >= 1" << std::endl;
+    std::cout << "Using ET / HT / nfatjets / nHAK8 cuts = " << ET_cut << " / " << HT_cut << " / " << nAK8Cut << " / " << nHAK8Cut << std::endl;
 
     // "pdfWeights" "NNPDF31"
     triggerBits_ = consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("bits"));
@@ -4035,15 +4035,16 @@ void clusteringAnalyzerAll::analyze(const edm::Event& iEvent, const edm::EventSe
 
     if(_verbose)  std::cout << "Applying nfatjets/nfatjet_pre/dijet mass selections." << std::endl;
 
-    // Loosened heavy-AK8 requirement (same in all clusteringAnalyzerAll_* variants). At least one AK8 jet with pt > 200 GeV, M_SD > 10 GeV, outside HEM
-    // (nHeavyAK8_pt200_M10) replaces the reference nfatjet_pre >= nHAK8Cut (pt > 500 GeV, M_SD > 45 GeV); nHAK8Cut is not used here
+    // Heavy-AK8 requirement of the Run 2 reference (clusteringAlgorithmAll.cc): at least nHAK8Cut AK8 jets with pt > 500 GeV and
+    // M_SD > 45 GeV (nfatjet_pre; the reference calls it nHeavyAK8), or both dijet masses above 1 TeV.
+    // nHAK8Cut = 1 (full selection), 2 (slimmed), 3 (optimized slimmed).
     if(slimmedSelection)
     {
-        if (  (nfatjets < nAK8Cut) || ((nHeavyAK8_pt200_M10 < 1) && ( (dijetMassOne < 1000.) || (dijetMassTwo < 1000.))) )  return;  // RETURN cut
+        if (  (nfatjets < nAK8Cut) || ((nfatjet_pre < nHAK8Cut) && ( (dijetMassOne < 1000.) || (dijetMassTwo < 1000.))) )  return;  // RETURN cut
     }
     else
     {
-        if ((nfatjets < nAK8Cut) || ((nHeavyAK8_pt200_M10 < 1) &&  (dijetMassOne < 1000. || dijetMassTwo < 1000. ) ) ) return; // RETURN cut
+        if ((nfatjets < nAK8Cut) || ((nfatjet_pre < nHAK8Cut) &&  (dijetMassOne < 1000. || dijetMassTwo < 1000. ) ) ) return; // RETURN cut
     }
     
     /////////////////////////////////////////////////

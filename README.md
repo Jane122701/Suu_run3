@@ -68,9 +68,21 @@ Other options: `ETcut` (default `300`, the plugin used in the Run 2 production),
 `metFilterProcess`, `lumiJSON`, `verbose`. Output names follow Run 2
 (`clusteringAnalyzer_<runType>_<year>_<systematic>_output.root`, `<runType>_<year>_combined.root` for signal).
 
-As in Run 2, the nominal and signal jobs keep the full selection (at least 2 AK8 jets, HT > 1500 GeV) and all
-other systematic jobs use the slimmed selection (`slimmedSelection`: at least 3 AK8 jets, HT > 1600 GeV), so
-their trees are smaller.
+The event selection is the one of the Run 2 reference analyzer (`clusteringAlgorithmAll.cc` of
+`github.com/emcannaert/SuuToChiChi-analysis-software`). An event is kept if HT ≥ `HT_cut`, it has at least `nAK8Cut`
+selected AK8 jets (ET > `ET_cut`, PF, jet ID, |η| < 2.5 for the first two and ≤ 1.4 for further jets), and it has at
+least `nHAK8Cut` heavy AK8 jets (pT > 500 GeV, soft-drop mass > 45 GeV; branch `nfatjet_pre`) or both dijet masses
+above 1 TeV. HT is the sum of AK4 jets with pT > 50 GeV and |η| < 2.5.
+
+| Selection | used for | `nAK8Cut` | `nHAK8Cut` | `HT_cut` | `ET_cut` |
+|---|---|---|---|---|---|
+| full | nominal and signal jobs, data | 2 | 1 | 1500 GeV | plugin (`ETcut`, default 300 GeV) |
+| slimmed (`slimmedSelection`) | all other systematic jobs | 3 | 2 | 1600 GeV | plugin (`ETcut`, default 300 GeV) |
+| optimized slimmed (`useOptimizedWP` and `slimmedSelection`) | off by default | 3 | 3 | 2200 GeV | 400 GeV |
+
+`runSideband` (off by default) replaces the HT cut by 1200 ≤ HT ≤ 1600 GeV. Until 2026-12-12 this code had the loosened
+heavy-AK8 requirement of the user's Run 2 ntuple code (`nHeavyAK8_pt200_M10 >= 1`: pT > 200 GeV, soft-drop mass
+> 10 GeV) in all three selections; the `nHeavyAK8_pt*_M*` and `nAK8_ET*` counters are still stored.
 
 MC needs a b-tagging efficiency map for its sample group and era,
 `clustering/data/btaggingEffMaps/btag_efficiency_map_<group>_combined_<year>.root`
