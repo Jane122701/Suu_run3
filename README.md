@@ -20,7 +20,7 @@ This directory is `$CMSSW_BASE/src/preprocess`. The compiled package is `preproc
 | `clustering/data/POG_sources.tsv`, `POG_SHA256SUMS` | Source path, version and checksum of every correction file. |
 | `clustering/data/BEST_models/`, `BESTScalerParameters_all_mass_combine_0.txt` | BEST network and input scaling, copied unchanged from the Run 2 area. |
 | `crab/lumimasks/` | Golden JSON files for 2022, 2023 and 2024 (`sources.tsv`, `SHA256SUMS`) and `run3_era_lumi.sh`, the brilcalc luminosity script. |
-| `crab/btagEff/` | CRAB setup for the efficiency-map count jobs: `samples_btagEff.txt` (task list), `crab_btagEff_cfg.py`, `submit_btagEff.sh`, `collect_btagEff.sh`. Prepared on 2026-11-24; no task has been submitted and `collect_btagEff.sh` has not been run. |
+| `crab/btagEff/` | CRAB setup for the efficiency-map count jobs, whole datasets, as in Run 2. `samples_btagEff.txt`: task list (era, group, run type, files, dataset). `cfgs/crab_btagEff_<runType>_<era>_cfg.py`: one CRAB configuration per task, written by `make_crab_cfgs.sh` and kept as the record of what is submitted (existing files are never overwritten). `submit_btagEff.sh`: list, dry-run or submit; submissions are logged in `submitted.txt`. `collect_btagEff.sh <era>`: `hadd` per group and `makeBtagEfficiencyMaps.C`. `find_signal_tasks.sh`: signal rows of the task list from DAS (the `toJets` datasets only). `find_ext_tasks.sh`: rows of the `_ext` datasets of the background samples from DAS. `das_summary_20261210.txt`: files and events per dataset. No task has been submitted and `collect_btagEff.sh` has not been run. |
 
 ## Setup
 
@@ -131,7 +131,9 @@ ones forced by the Run 3 data format and POG recommendations:
 
 ## Open items
 
-- Produce the MC b-tagging efficiency maps for every sample group and era.
+- Produce the MC b-tagging efficiency maps for every sample group and era: 3062 count tasks are prepared in
+  `crab/btagEff/` (98 background, 24 background `_ext`, 2940 signal; the signal map `SuuToChiChi` is one map per era for all mass points and
+  decay modes, as in Run 2). None has been submitted.
 - CRAB configurations for the ntuple jobs (dataset lists, splitting) are not part of this repository yet; only
   the efficiency-map setup in `crab/btagEff/` exists, and it has not been submitted.
 - Only QCD MC and JetMET data have been run. The ttbar, single-top, W+jets and signal run types (top-pt weight,

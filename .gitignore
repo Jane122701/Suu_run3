@@ -5,3 +5,5 @@ clustering/test/tmp_testmaps*/
 # CRAB work areas and job outputs
 crab_projects/
 *.log
+# work directories of collect_btagEff.sh
+crab/btagEff/counts_*/

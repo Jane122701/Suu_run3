@@ -1,0 +1,19 @@
+# b-tagging efficiency count task btagEff_ST_TbarWplustoLNu2QMC_2023 (group STMC): whole dataset, 242 files in DAS on 2026-12-10.
+# Written by make_crab_cfgs.sh from samples_btagEff.txt. Run crab from crab/btagEff:  crab submit -c cfgs/crab_btagEff_ST_TbarWplustoLNu2QMC_2023_cfg.py
+from CRABClient.UserUtilities import config
+config = config()
+config.General.requestName = 'btagEff_ST_TbarWplustoLNu2QMC_2023'
+config.General.workArea = 'crab_projects'
+config.General.transferOutputs = True
+config.General.transferLogs = False
+config.JobType.pluginName = 'Analysis'
+config.JobType.psetName = '../../clustering/test/btagEfficiency_cfg.py'
+config.JobType.pyCfgParams = ['year=2023', 'runType=ST_TbarWplustoLNu2QMC', 'output=btagCounts.root']
+config.JobType.maxMemoryMB = 2000
+config.Data.inputDataset = '/TbarWplustoLNu2Q_TuneCP5_13p6TeV_powheg-pythia8/Run3Summer23MiniAODv4-130X_mcRun3_2023_realistic_v15-v6/MINIAODSIM'
+config.Data.splitting = 'FileBased'
+config.Data.unitsPerJob = 5
+config.Data.publication = False
+config.Data.outputDatasetTag = 'btagEff_ST_TbarWplustoLNu2QMC_2023'
+config.Data.outLFNDirBase = '/store/user/tjian/Run3_btagEff_20261210'
+config.Site.storageSite = 'T3_US_FNALLPC'
